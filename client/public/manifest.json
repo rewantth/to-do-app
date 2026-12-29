@@ -1,8 +1,9 @@
 {
   "short_name": "Todo App",
-  "name": "",
+  "name": "Todo App",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#046c5f",
+  "background_color": "#ffffff",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -1,28 +1,27 @@
 const express = require('express')
-const router = express.Router()
 const User = require('../models/User.model')
+const { parseSave } = require('../validation')
+const handle = require('./handle')
 
-router.get('/:userid/todos', (req, res) => {
-  const userId = req.params.userid
+const router = express.Router()
+const notFound = { message: 'User not found' }
+const userData = ({ todos, lists, completionLog }) => ({ todos, lists, completionLog })
 
-  User.findById(userId)
-    .then((foundUser) => {
-      if (!foundUser) {
-        return res.status(404).json({ message: "User not found" })
-      }
-      res.status(200).json({ todos: foundUser.todos })
-    })
-    .catch((err) => {
-      res.status(500).json({ message: "Internal Server Error" })
-    })
-})
+// The user always comes from the token, never from the URL or body.
+router.get('/todos', handle(async (req, res) => {
+  const user = await User.findById(req.payload._id)
+  if (!user) return res.status(404).json(notFound)
+  res.json(userData(user))
+}))
 
-router.put('/save-todos', (req, res) => {
-  const { todos } = req.body
-  User.findOneAndUpdate({ _id: req.payload._id}, { todos: todos })
-  .then((updatedUser) => {
-    res.status(200).json({ todos: updatedUser.todos })
+// Replaces the stored data with what the client sends.
+router.put('/save-todos', handle(async (req, res) => {
+  const user = await User.findByIdAndUpdate(req.payload._id, parseSave(req.body), {
+    returnDocument: 'after',
+    runValidators: true
   })
-})
+  if (!user) return res.status(404).json(notFound)
+  res.json(userData(user))
+}))
 
 module.exports = router
