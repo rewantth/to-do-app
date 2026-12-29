@@ -1,6 +1,8 @@
-const mongoose = require("mongoose")
+const mongoose = require('mongoose')
 const Schema = mongoose.Schema
 
+// todos.listId, lists and completionLog were added in version 2. Documents
+// written before that simply do not have them.
 const userSchema = new Schema({
   firstname: {
     type: String,
@@ -17,8 +19,7 @@ const userSchema = new Schema({
   },
   password: {
     type: String,
-    required: true,
-    trim: true
+    required: true
   },
   todos: [{
     task: {
@@ -26,8 +27,18 @@ const userSchema = new Schema({
       required: true,
       trim: true
     },
-    isCompleted: Boolean
+    isCompleted: Boolean,
+    listId: { type: String, default: null }
+  }],
+  lists: [{
+    name: { type: String, required: true, trim: true }
+  }],
+  completionLog: [{
+    _id: false,
+    todoId: String,
+    listId: { type: String, default: null },
+    completedAt: Date
   }]
 })
-const User = mongoose.model("User", userSchema)
-module.exports = User
+
+module.exports = mongoose.model('User', userSchema)
